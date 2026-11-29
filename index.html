@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor Al-Bayan — Kasra Bird Branch Game | لعبة غصن العصافير لحركة الكسرة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-ar: 'Noto Naskh Arabic', 'Amiri', serif;
+      --font-en: 'Fredoka', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-en);
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 38%, #dcfce7 72%, #bbf7d0 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    .ar-text {
+      font-family: var(--font-ar);
+      direction: rtl;
+    }
+
+    .kasra-highlight {
+      color: #dc2626;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    @keyframes swayBranch {
+      0%, 100% { transform: rotate(-1.2deg); }
+      50% { transform: rotate(1.4deg); }
+    }
+
+    @keyframes birdHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-10px) scale(1.04); }
+      70% { transform: translateY(-3px) scale(0.99); }
+    }
+
+    @keyframes flutter {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scaleX(1); }
+      25% { transform: translate(12px, -10px) rotate(8deg) scaleX(0.75); }
+      50% { transform: translate(22px, -3px) rotate(-4deg) scaleX(1); }
+      75% { transform: translate(10px, 6px) rotate(-10deg) scaleX(0.75); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(234, 179, 8, 0); }
+    }
+
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .animate-sway {
+      transform-origin: left center;
+      animation: swayBranch 6s ease-in-out infinite;
+    }
+
+    .bird-active {
+      animation: birdHop 1.5s ease-in-out infinite;
+    }
+
+    .butterfly-anim {
+      animation: flutter 7s ease-in-out infinite;
+    }
+
+    .glow-ring {
+      animation: pulseGlow 2s infinite;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ecfdf5;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #86efac;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4ade80;
+    }
+  </style>
+</head>
+<body class="selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Toast / Status Banner (replaces alert/confirm) -->
+  <div id="statusToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 max-w-md w-[92%]">
+    <div class="bg-slate-900/95 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-amber-300/40 flex items-center justify-between gap-3 text-sm">
+      <span id="statusToastText" class="font-medium"></span>
+      <button onclick="hideToast()" class="text-amber-300 hover:text-amber-100 font-bold px-2 py-1 rounded-lg">✕</button>
+    </div>
+  </div>
+
+  <!-- Top Header & Controls -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-emerald-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Title & Book Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <span class="ar-text text-2xl font-bold leading-none">ـِ</span>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-xl font-bold text-emerald-950 leading-tight">
+              Kasra Bird Branch <span class="ar-text text-emerald-700 font-bold">• غصن الكسرة</span>
+            </h1>
+            <span class="text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+              Noor Al-Bayan • نور البيان
+            </span>
+          </div>
+          <p class="text-xs text-slate-600">
+            Bilingual Kasra Mastery • <span class="ar-text">تعليم الحروف بحركة الكسرة لغير الناطقين بالعربية</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Score, Sound Toggle, Language Focus Mode -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-2xl shadow-xs" title="Stars Earned / النجوم المكتسبة">
+          <span class="text-lg">⭐</span>
+          <span id="starsCount" class="font-bold text-amber-800 text-sm sm:text-base">0</span>
+        </div>
+
+        <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-semibold text-xs sm:text-sm transition cursor-pointer border border-emerald-300">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Audio On</span>
+        </button>
+
+        <button id="langModeBtn" onclick="cycleLangDisplayMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-semibold text-xs sm:text-sm transition cursor-pointer border border-sky-300">
+          <span>🌐</span>
+          <span id="langModeLabel">AR + EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+    <!-- SCENIC TREE STAGE: Mother Bird & Baby Birds Teaching Kasra -->
+    <section class="glass-card rounded-3xl shadow-xl overflow-hidden relative border-2 border-white">
+      <!-- Sun, Clouds, Butterflies & Scenic Backdrop -->
+      <div class="relative bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-100/90 p-4 sm:p-6">
+        <!-- Decorative Sun & Clouds -->
+        <div class="absolute top-4 right-6 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 shadow-lg animate-float opacity-95 pointer-events-none"></div>
+        <div class="hidden sm:block absolute top-8 left-12 bg-white/80 w-24 h-8 rounded-full blur-[1px] animate-float pointer-events-none"></div>
+        <div class="hidden md:block absolute top-14 left-1/3 bg-white/70 w-28 h-9 rounded-full blur-[1px] animate-float pointer-events-none" style="animation-delay: 1.2s;"></div>
+
+        <!-- Animated Butterfly SVG -->
+        <div class="butterfly-anim absolute top-6 left-1/2 z-10 pointer-events-none">
+          <svg width="42" height="36" viewBox="0 0 42 36" fill="none">
+            <path d="M21 18C15 6 3 4 5 16C6 22 14 21 21 18Z" fill="#f472b6" stroke="#db2777" stroke-width="1.5"/>
+            <path d="M21 18C15 22 6 24 9 31C12 35 19 28 21 18Z" fill="#fb7185" stroke="#e11d48" stroke-width="1.5"/>
+            <path d="M21 18C27 6 39 4 37 16C36 22 28 21 21 18Z" fill="#c084fc" stroke="#9333ea" stroke-width="1.5"/>
+            <path d="M21 18C27 22 36 24 33 31C30 35 23 28 21 18Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+            <rect x="19.8" y="9" width="2.4" height="19" rx="1.2" fill="#334155"/>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center relative z-10">
+          <!-- Left / Main Scenic Tree with Mother Bird & Baby Birds -->
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-900 bg-white/80 px-3 py-1 rounded-full shadow-2xs">
+                <span>🌳</span> Learning Tree • <span class="ar-text">شجرة التعلّم</span>
+              </span>
+              <div class="flex items-center gap-2">
+                <button onclick="prevBirdTurn()" class="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-emerald-900 font-bold text-xs shadow-xs border border-emerald-200 cursor-pointer transition">
+                  ◀ Prev Bird
+                </button>
+                <button onclick="nextBirdTurn()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs cursor-pointer transition">
+                  Next Bird ▶
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive SVG Tree Branch + Mother Bird + 4 Baby Birds -->
+            <div class="relative rounded-3xl bg-gradient-to-b from-sky-200/70 via-emerald-50/70 to-emerald-200/80 border-2 border-white shadow-inner p-2 sm:p-3 overflow-hidden">
+              <svg viewBox="0 0 760 290" class="w-full h-auto select-none">
+                <!-- Background Flowers & Grass Tufts -->
+                <g opacity="0.9">
+                  <circle cx="70" cy="255" r="7" fill="#f43f5e"/><circle cx="70" cy="255" r="2.5" fill="#fde047"/>
+                  <circle cx="190" cy="262" r="6" fill="#ec4899"/><circle cx="190" cy="262" r="2.2" fill="#fef08a"/>
+                  <circle cx="560" cy="260" r="7" fill="#a855f7"/><circle cx="560" cy="260" r="2.5" fill="#fde047"/>
+                  <circle cx="690" cy="252" r="6.5" fill="#f97316"/><circle cx="690" cy="252" r="2.4" fill="#fef08a"/>
+                  <path d="M25 288 Q35 262 45 288 Q55 265 65 288" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                  <path d="M360 288 Q372 260 384 288 Q396 266 408 288" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                  <path d="M630 288 Q642 262 654 288 Q666 266 678 288" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- Swaying Tree Branch Group -->
+                <g class="animate-sway">
+                  <!-- Main Sturdy Branch -->
+                  <path d="M-20 155 Q190 175 390 198 Q570 215 745 182" stroke="#78350f" stroke-width="20" fill="none" stroke-linecap="round"/>
+                  <path d="M-20 152 Q190 172 390 195 Q570 212 745 179" stroke="#92400e" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.55"/>
+
+                  <!-- Forked Sub-branch -->
+                  <path d="M430 198 Q510 165 575 125" stroke="#78350f" stroke-width="11" fill="none" stroke-linecap="round"/>
+
+                  <!-- Lush Leaves Clusters along Branch -->
+                  <g fill="#22c55e" stroke="#15803d" stroke-width="1.5">
+                    <ellipse cx="45" cy="142" rx="22" ry="11" transform="rotate(-20 45 142)"/>
+                    <ellipse cx="75" cy="166" rx="20" ry="10" transform="rotate(15 75 166)"/>
+                    <ellipse cx="165" cy="158" rx="22" ry="11" transform="rotate(-12 165 158)"/>
+                    <ellipse cx="285" cy="172" rx="21" ry="10" transform="rotate(10 285 172)"/>
+                    <ellipse cx="415" cy="182" rx="22" ry="11" transform="rotate(-18 415 182)"/>
+                    <ellipse cx="520" cy="152" rx="20" ry="10" transform="rotate(-28 520 152)"/>
+                    <ellipse cx="585" cy="118" rx="23" ry="11" transform="rotate(-22 585 118)"/>
+                    <ellipse cx="645" cy="185" rx="24" ry="11" transform="rotate(-10 645 185)"/>
+                    <ellipse cx="715" cy="172" rx="20" ry="10" transform="rotate(14 715 172)"/>
+                  </g>
+
+                  <!-- MOTHER BIRD (Left - Coral/Golden Teacher Bird with Glasses/Leaf Crown) -->
+                  <g id="bird-mother" onclick="selectBird(0)" class="cursor-pointer transition-transform">
+                    <!-- Feet gripping branch -->
+                    <path d="M115 156 L110 168 M110 168 L103 171 M110 168 L112 173" stroke="#ea580c" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <path d="M135 158 L138 170 M138 170 L132 173 M138 170 L144 173" stroke="#ea580c" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <!-- Tail -->
+                    <path d="M84 134 L54 122 L62 138 L52 146 L86 144 Z" fill="#e11d48" stroke="#9f1239" stroke-width="1.5" stroke-linejoin="round"/>
+                    <!-- Body -->
+                    <ellipse cx="122" cy="132" rx="38" ry="30" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+                    <!-- Warm Cream Belly -->
+                    <ellipse cx="131" cy="138" rx="23" ry="18" fill="#fef3c7"/>
+                    <!-- Wing -->
+                    <path d="M104 124 Q126 118 134 136 Q116 144 100 135 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="1.5"/>
+                    <!-- Head -->
+                    <circle cx="146" cy="103" r="21" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+                    <!-- Cute Crest Leaf -->
+                    <path d="M144 82 Q148 64 162 70 Q155 80 148 83 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+                    <!-- Eye & Sparkle -->
+                    <circle cx="153" cy="99" r="4.5" fill="#1e293b"/>
+                    <circle cx="154.5" cy="97.5" r="1.6" fill="#ffffff"/>
+                    <!-- Rosy Cheek -->
+                    <ellipse cx="147" cy="108" rx="4" ry="2.5" fill="#fda4af"/>
+                    <!-- Beak -->
+                    <polygon points="166,100 180,105 166,110" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/>
+                  </g>
+
+                  <!-- BABY BIRD 1 (Sky Blue Chick) -->
+                  <g id="bird-baby-0" onclick="selectBird(1)" class="cursor-pointer">
+                    <path d="M235 166 L232 177 M232 177 L227 179 M232 177 L236 179" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M251 167 L253 178 M253 178 L248 180 M253 178 L258 180" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+                    <ellipse cx="243" cy="148" rx="25" ry="21" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+                    <ellipse cx="249" cy="152" rx="15" ry="12" fill="#e0f2fe"/>
+                    <circle cx="256" cy="127" r="15" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+                    <circle cx="261" cy="124" r="3.4" fill="#0f172a"/>
+                    <circle cx="262" cy="123" r="1.2" fill="#fff"/>
+                    <polygon points="270,126 281,129 270,133" fill="#fbbf24" stroke="#b45309" stroke-width="1.3"/>
+                  </g>
+
+                  <!-- BABY BIRD 2 (Sunny Yellow Chick) -->
+                  <g id="bird-baby-1" onclick="selectBird(2)" class="cursor-pointer">
+                    <path d="M352 178 L349 189 M349 189 L344 191 M349 189 L353 191" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M368 179 L370 190 M370 190 L365 192 M370 190 L375 192" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+                    <ellipse cx="360" cy="160" rx="25" ry="21" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                    <ellipse cx="366" cy="164" rx="15" ry="12" fill="#fef9c3"/>
+                    <circle cx="373" cy="139" r="15" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                    <circle cx="378" cy="136" r="3.4" fill="#0f172a"/>
+                    <circle cx="379" cy="135" r="1.2" fill="#fff"/>
+                    <polygon points="387,138 398,141 387,145" fill="#f97316" stroke="#c2410c" stroke-width="1.3"/>
+                  </g>
+
+                  <!-- BABY BIRD 3 (Lavender/Purple Chick on Upper Branch) -->
+                  <g id="bird-baby-2" onclick="selectBird(3)" class="cursor-pointer">
+                    <path d="M518 148 L515 158 M515 158 L510 160 M515 158 L519 160" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M532 142 L534 152 M534 152 L529 154 M534 152 L539 154" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+                    <ellipse cx="525" cy="126" rx="24" ry="20" fill="#c084fc" stroke="#7e22ce" stroke-width="2"/>
+                    <ellipse cx="531" cy="130" rx="14" ry="11" fill="#f3e8ff"/>
+                    <circle cx="537" cy="106" r="14.5" fill="#c084fc" stroke="#7e22ce" stroke-width="2"/>
+                    <circle cx="542" cy="103" r="3.3" fill="#0f172a"/>
+                    <circle cx="543" cy="102" r="1.2" fill="#fff"/>
+                    <polygon points="551,105 562,108 551,112" fill="#fbbf24" stroke="#b45309" stroke-width="1.3"/>
+                  </g>
+
+                  <!-- BABY BIRD 4 (Mint/Teal Chick on Right Branch) -->
+                  <g id="bird-baby-3" onclick="selectBird(4)" class="cursor-pointer">
+                    <path d="M645 188 L642 199 M642 199 L637 201 M642 199 L646 201" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M661 187 L663 198 M663 198 L658 200 M663 198 L668 200" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round"/>
+                    <ellipse cx="653" cy="169" rx="25" ry="21" fill="#34d399" stroke="#059669" stroke-width="2"/>
+                    <ellipse cx="659" cy="173" rx="15" ry="12" fill="#d1fae5"/>
+                    <circle cx="666" cy="148" r="15" fill="#34d399" stroke="#059669" stroke-width="2"/>
+                    <circle cx="671" cy="145" r="3.4" fill="#0f172a"/>
+                    <circle cx="672" cy="144" r="1.2" fill="#fff"/>
+                    <polygon points="680,147 691,150 680,154" fill="#fbbf24" stroke="#b45309" stroke-width="1.3"/>
+                  </g>
+                </g>
+
+                <!-- Speech / Signpost Bubble Inside Scenic Canvas -->
+                <g id="treeSpeechBubble">
+                  <rect x="205" y="18" width="355" height="78" rx="20" fill="#ffffff" fill-opacity="0.95" stroke="#10b981" stroke-width="2.5"/>
+                  <text id="svgBubbleAr" x="382" y="48" text-anchor="middle" fill="#065f46" font-size="22" font-weight="bold" class="ar-text">أهلاً بكم يا صغاري مع حركة الكسرة!</text>
+                  <text id="svgBubbleEn" x="382" y="76" text-anchor="middle" fill="#334155" font-size="14" font-weight="600">Tap any bird or letter to hear &amp; learn Kasra!</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Bird Selector Pills -->
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-2" id="birdSelectorPills"></div>
+          </div>
+
+          <!-- Right: Active Bird Spotlight Card (Letter + Kasra Word + Pronunciation) -->
+          <div class="lg:col-span-5">
+            <div class="bg-white/95 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-emerald-200 flex flex-col justify-between h-full space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span id="activeBirdBadge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+                    Mother Bird • العصفورة الأم
+                  </span>
+                  <h2 id="activeBirdTitle" class="text-lg sm:text-xl font-bold text-slate-900 mt-1.5">
+                    Teaching Kasra • تعليم الكسرة
+                  </h2>
+                </div>
+                <button onclick="speakActiveSpotlight()" class="px-3.5 py-2 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow-sm flex items-center gap-1.5 cursor-pointer transition shrink-0 glow-ring">
+                  <span>🔈</span>
+                  <span>Listen</span>
+                </button>
+              </div>
+
+              <!-- Big Kasra Letter & Word Showcase -->
+              <div class="grid grid-cols-2 gap-3">
+                <div onclick="speakText(currentSpotlight.letterAr, currentSpotlight.letterNameAr)" class="rounded-2xl bg-gradient-to-br from-rose-50 to-amber-50 border-2 border-rose-200 p-3.5 text-center cursor-pointer hover:scale-[1.02] transition">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700 mb-1">
+                    Kasra Letter • <span class="ar-text">الحرف المكسور</span>
+                  </div>
+                  <div id="spotlightLetter" class="ar-text text-5xl sm:text-6xl font-bold text-slate-900 leading-snug">
+                    بِ
+                  </div>
+                  <div id="spotlightSpelling" class="ar-text text-sm font-bold text-rose-700 mt-1">
+                    باء كسرة (بِ)
+                  </div>
+                  <div id="spotlightPhonetic" class="text-xs font-semibold text-slate-600 mt-0.5">
+                    /bi/ (short, lower lip)
+                  </div>
+                </div>
+
+                <div onclick="speakText(currentSpotlight.wordAr)" class="rounded-2xl bg-gradient-to-br from-emerald-50 to-sky-50 border-2 border-emerald-200 p-3.5 text-center cursor-pointer hover:scale-[1.02] transition flex flex-col justify-center">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
+                    Bird's Word • <span class="ar-text">الكلمة</span>
+                  </div>
+                  <div id="spotlightWordIcon" class="text-3xl mb-0.5">🐦</div>
+                  <div id="spotlightWordAr" class="ar-text text-2xl sm:text-3xl font-bold text-slate-900">
+                    بِسْمِ
+                  </div>
+                  <div id="spotlightWordEn" class="text-xs sm:text-sm font-bold text-emerald-800 mt-0.5">
+                    bismi — in the name of
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bilingual Explanation Box -->
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+                <p id="spotlightNoteEn" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Lower your lower lip slightly for Kasra (<span class="font-bold text-rose-600">ـِ</span>) and keep the vowel short without stretching.
+                </p>
+                <p id="spotlightNoteAr" class="ar-text text-sm sm:text-base text-emerald-950 font-semibold leading-relaxed">
+                  اخفض شفتك السفلى قليلاً عند نطق الكسرة (ـِ) دون إطالة الصوت كحرف مد.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LESSON & MINI-GAME NAVIGATION BAR -->
+    <nav class="glass-card rounded-3xl p-3 shadow-md border border-white">
+      <div class="flex flex-wrap items-center gap-2" id="navTabsContainer">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </nav>
+
+    <!-- DYNAMIC LESSON / GAME WORKSPACE -->
+    <section id="workspaceContainer" class="space-y-6">
+      <!-- Populated dynamically via JS -->
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-xs sm:text-sm text-emerald-950/80">
+    <p class="font-semibold">
+      Noor Al-Bayan Kasra Interactive Game • <span class="ar-text font-bold">لعبة نور البيان التفاعلية لحركة الكسرة</span>
+    </p>
+    <p class="text-xs text-slate-600 mt-1">
+      Complete Kasra Curriculum (Rule, Lesson 1–5 + Bird Branch Challenges) • <span class="ar-text">الدرس كامل مع التوجيهات والتدريبات والألعاب</span>
+    </p>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * COMPLETE NOOR AL-BAYAN KASRA CURRICULUM DATA (الدرس كامل لا ينقص منه شيء)
+     * Based on "نور البيان لتعليم القراءة وترتيل القرآن" — القسم الثاني: الحروف بحركة الكسر
+     * ============================================================================
+     */
+
+    const KASRA_RULE_GUIDANCE = {
+      ruleTitleEn: "Rule of Kasra (حركة الكسرة) & Teacher/Parent Guidance",
+      ruleTitleAr: "قاعدة الكسرة وتوجيهات للمعلم والآباء والدارسين",
+      points: [
+        {
+          icon: "↙️",
+          titleEn: "Shape of Kasra (ـِ)",
+          titleAr: "شكل الكسرة (ـِ)",
+          en: "Kasra is a small slanted line placed beneath the Arabic letter (ـِ). When paired with hamza below, it forms (إِ).",
+          ar: "الكسرة خط صغير مائل يوضع تحت الحرف الهجائي (ـِ)، ومع الهمزة تأتي تحتها فتُكتب (إِ)."
+        },
+        {
+          icon: "👄",
+          titleEn: "Lower Lip & Short Vowel (عدم إطالة الصوت)",
+          titleAr: "خفض الشفتين وعدم إطالة الصوت",
+          en: "Lower your lower lip gently when pronouncing the letter with Kasra, and keep the sound crisp and short—do NOT stretch it into a long Yaa مد (ـِي).",
+          ar: "يحرص المتعلم على خفض شفتيه عند النطق بالحرف المكسور مع عدم إطالة الصوت حتى لا يتحول إلى مد بالياء."
+        },
+        {
+          icon: "🔤",
+          titleEn: "Spelling Method (طريقة الهجاء ثم التجميع)",
+          titleAr: "طريقة الهجاء ثم القراءة بدون هجاء",
+          en: "Spell each letter first: e.g. Hamzah Kasrah (إِ), Baa Kasrah (بِ), Taa Kasrah (تِ), then read smoothly without spelling.",
+          ar: "يُقرأ الحرف بالهجاء أولاً: همزة كسرة (إِ)، باء كسرة (بِ)، تاء كسرة (تِ)... ثم يُقرأ بدون هجاء."
+        },
+        {
+          icon: "🔁",
+          titleEn: "Daily Review of Fatha & Letter Forms",
+          titleAr: "المراجعة اليومية للفتح ومواضع الحروف",
+          en: "Review Fatha lessons and letter shapes/similarity daily, and point with the index finger while reading.",
+          ar: "لا ننسى المراجعة اليومية لحركة الفتح ومواضع الحروف والحروف المتشابهة، مع الإشارة بالسبابة عند القراءة."
+        }
+      ]
+    };
+
+    // Lesson 1: Complete Arabic Alphabet with Kasra (28 letters) + EVERY letter paired with a clear Kasra word
+    const LESSON_1_ALPHABET_KASRA = [
+      { id: 1, letter: "إِ", nameAr: "همزة كسرة", nameEn: "Hamzah Kasrah", phonetic: "i", tipEn: "Crisp short 'i' from the throat/chest.", tipAr: "همزة مكسورة بنبرة واضحة قصيرة من أقصى الحلق.", word: "إِبِلٍ", wordEn: "camels", wordTranslit: "ibilin", emoji: "🐪", birdNameEn: "Pip", birdNameAr: "عصفور الفجر", birdColor: "#38bdf8" },
+      { id: 2, letter: "بِ", nameAr: "باء كسرة", nameEn: "Baa Kasrah", phonetic: "bi", tipEn: "Lips part softly with a short 'bi'.", tipAr: "باء مكسورة بنطق خفيف قصير دون مط.", word: "بِسْمِ", wordEn: "in the name of", wordTranslit: "bismi", emoji: "📖", birdNameEn: "Mimi", birdNameAr: "عصفور الندى", birdColor: "#facc15" },
+      { id: 3, letter: "تِ", nameAr: "تاء كسرة", nameEn: "Taa Kasrah", phonetic: "ti", tipEn: "Light tip of tongue against upper teeth ridge.", tipAr: "تاء مرققة مكسورة من طرف اللسان مع أصول الثنايا العليا.", word: "تِجَارَةٍ", wordEn: "trade / commerce", wordTranslit: "tijaratin", emoji: "🛍️", birdNameEn: "Lulu", birdNameAr: "عصفور الزهر", birdColor: "#c084fc" },
+      { id: 4, letter: "ثِ", nameAr: "ثاء كسرة", nameEn: "Thaa Kasrah", phonetic: "thi", tipEn: "Soft tip of tongue lightly between upper & lower teeth (like 'thin').", tipAr: "ثاء مكسورة من طرف اللسان مع أطراف الثنايا العليا.", word: "ثِيَابٍ", wordEn: "clothes / garments", wordTranslit: "thiyabin", emoji: "👕", birdNameEn: "Zizo", birdNameAr: "عصفور الغصن", birdColor: "#34d399" },
+      { id: 5, letter: "جِ", nameAr: "جيم كسرة", nameEn: "Jeem Kasrah", phonetic: "ji", tipEn: "Middle of tongue touches hard palate with a clean 'ji'.", tipAr: "جيم مكسورة من وسط اللسان مع ما يحاذيه من الحنك الأعلى.", word: "جِبَالٍ", wordEn: "mountains", wordTranslit: "jibalin", emoji: "⛰️", birdNameEn: "Pip", birdNameAr: "عصفور الفجر", birdColor: "#38bdf8" },
+      { id: 6, letter: "حِ", nameAr: "حاء كسرة", nameEn: "Haa Kasrah", phonetic: "ḥi", tipEn: "Breathy 'h' from middle of throat—never heavy.", tipAr: "حاء مرققة مكسورة من وسط الحلق بهمس صافٍ.", word: "حِكْمَةٍ", wordEn: "wisdom", wordTranslit: "hikmatin", emoji: "💡", birdNameEn: "Mimi", birdNameAr: "عصفور الندى", birdColor: "#facc15" },
+      { id: 7, letter: "خِ", nameAr: "خاء كسرة", nameEn: "Khaa Kasrah", phonetic: "khi", tipEn: "Raspy throat 'kh' from upper throat with Kasra.", tipAr: "خاء مكسورة من أدنى الحلق مع مراعاة الكسر.", word: "خِطَابٍ", wordEn: "speech / address", wordTranslit: "khitabin", emoji: "🎤", birdNameEn: "Lulu", birdNameAr: "عصفور الزهر", birdColor: "#c084fc" },
+      { id: 8, letter: "دِ", nameAr: "دال كسرة", nameEn: "Daal Kasrah", phonetic: "di", tipEn: "Crisp 'di' with tongue tip on upper gum ridge.", tipAr: "دال مكسورة مرققة واضحة النطق.", word: "دِينِ", wordEn: "religion / faith", wordTranslit: "dini", emoji: "🕌", birdNameEn: "Zizo", birdNameAr: "عصفور الغصن", birdColor: "#34d399" },
+      { id: 9, letter: "ذِ", nameAr: "ذال كسرة", nameEn: "Dhaal Kasrah", phonetic: "dhi", tipEn: "Soft voiced 'dh' with tongue tip near upper front teeth (like 'this').", tipAr: "ذال مكسورة من طرف اللسان مع أطراف الثنايا العليا.", word: "ذِكْرِ", wordEn: "remembrance", wordTranslit: "dhikri", emoji: "📿", birdNameEn: "Pip", birdNameAr: "عصفور الفجر", birdColor: "#38bdf8" },
+      { id: 10, letter: "رِ", nameAr: "راء كسرة", nameEn: "Raa Kasrah", phonetic: "ri", tipEn: "Light rolled 'ri'—Raa with Kasra is thinned (مُرقّقة).", tipAr: "راء مكسورة تكون مرققة بحسب حكم الراء المكسورة.", word: "رِزْقٍ", wordEn: "provision / sustenance", wordTranslit: "rizqin", emoji: "🌾", birdNameEn: "Mimi", birdNameAr: "عصفور الندى", birdColor: "#facc15" },
+      { id: 11, letter: "زِ", nameAr: "زاي كسرة", nameEn: "Zaay Kasrah", phonetic: "zi", tipEn: "Buzzing 'zi' like a gentle bee.", tipAr: "زاي مكسورة بصفير واضح وصوت قصير.", word: "زِينَةٍ", wordEn: "adornment / beauty", wordTranslit: "zinatin", emoji: "🌸", birdNameEn: "Lulu", birdNameAr: "عصفور الزهر", birdColor: "#c084fc" },
+      { id: 12, letter: "سِ", nameAr: "سين كسرة", nameEn: "Seen Kasrah", phonetic: "si", tipEn: "Whistling soft 'si' without heavy puffing.", tipAr: "سين مكسورة بصفير مرقق من طرف اللسان.", word: "سِرَاجًا", wordEn: "a lamp / light", wordTranslit: "sirajan", emoji: "🏮", birdNameEn: "Zizo", birdNameAr: "عصفور الغصن", birdColor: "#34d399" },
+      { id: 13, letter: "شِ", nameAr: "شين كسرة", nameEn: "Sheen Kasrah", phonetic: "shi", tipEn: "Spread 'shi' with middle of tongue raised toward palate.", tipAr: "شين مكسورة بتفشٍ واضح في الفم.", word: "شِفَاءٌ", wordEn: "healing / cure", wordTranslit: "shifa'un", emoji: "🌿", birdNameEn: "Pip", birdNameAr: "عصفور الفجر", birdColor: "#38bdf8" },
+      { id: 14, letter: "صِ", nameAr: "صاد كسرة", nameEn: "Saad Kasrah", phonetic: "ṣi", tipEn: "Full/emphatic 'ṣi'—keep back of tongue elevated while lowering lip.", tipAr: "صاد مكسورة مع الحفاظ على استعلاء الحرف المفخم.", word: "صِرَاطَ", wordEn: "path / way", wordTranslit: "sirata", emoji: "🛤️", birdNameEn: "Mimi", birdNameAr: "عصفور الندى", birdColor: "#facc15" },
+      { id: 15, letter: "ضِ", nameAr: "ضاد كسرة", nameEn: "Daad Kasrah", phonetic: "ḍi", tipEn: "Distinctive emphatic 'ḍi' from the side of the tongue.", tipAr: "ضاد مكسورة من حافة اللسان مع الأضراس العليا.", word: "ضِيَاءً", wordEn: "brightness / radiance", wordTranslit: "diya'an", emoji: "☀️", birdNameEn: "Lulu", birdNameAr: "عصفور الزهر", birdColor: "#c084fc" },
+      { id: 16, letter: "طِ", nameAr: "طاء كسرة", nameEn: "Taa Kasrah", phonetic: "ṭi", tipEn: "Emphatic 'ṭi'—stronger and fuller than light 'ti'.", tipAr: "طاء مكسورة مفخمة مع عدم إطالة الصوت.", word: "طِفْلًا", wordEn: "a child", wordTranslit: "tiflan", emoji: "🐣", birdNameEn: "Zizo", birdNameAr: "عصفور الغصن", birdColor: "#34d399" },
+      { id: 17, letter: "ظِ", nameAr: "ظاء كسرة", nameEn: "Dhaa Kasrah", phonetic: "ẓi", tipEn: "Full emphatic 'ẓi' with tongue tip near upper teeth.", tipAr: "ظاء مكسورة مفخمة من طرف اللسان مع أطراف الثنايا العليا.", word: "ظِلَالٍ", wordEn: "shades / shadows", wordTranslit: "dhilalin", emoji: "🌳", birdNameEn: "Pip", birdNameAr: "عصفور الفجر", birdColor: "#38bdf8" },
+      { id: 18, letter: "عِ", nameAr: "عين كسرة", nameEn: "Ayn Kasrah", phonetic: "'i", tipEn: "Deep throat 'i' from middle of throat.", tipAr: "عين مكسورة من وسط الحلق بوضوح.", word: "عِلْمًا", wordEn: "knowledge", wordTranslit: "'ilman", emoji: "📚", birdNameEn: "Mimi", birdNameAr: "عصفور الندى", birdColor: "#facc15" },
+      { id: 19, letter: "غِ", nameAr: "غين كسرة", nameEn: "Ghayn Kasrah", phonetic: "ghi", tipEn: "Voiced throat 'ghi' from upper throat.", tipAr: "غين مكسورة من أدنى الحلق.", word: "غِذَاءٌ", wordEn: "nourishment / food", wordTranslit: "ghidha'un", emoji: "🍎", birdNameEn: "Lulu", birdNameAr: "عصفور الزهر", birdColor: "#c084fc" },
+      { id: 20, letter: "فِ", nameAr: "فاء كسرة", nameEn: "Faa Kasrah", phonetic: "fi", tipEn: "Lower lip touches upper front teeth lightly for 'fi'.", tipAr: "فاء مكسورة من باطن الشفة السفلى مع أطراف الثنايا العليا.", word: "فِطْرَةَ", wordEn: "natural disposition", wordTranslit: "fitrata", emoji: "🌱", birdNameEn: "Zizo", birdNameAr: "عصفور الغصن", birdColor: "#34d399" },
+      { id: 21, letter: "قِ", nameAr: "قاف كسرة", nameEn: "Qaaf Kasrah", phonetic: "qi", tipEn: "Deep back-of-tongue 'qi'.", tipAr: "قاف مكسورة من أقصى اللسان مع ما يحاذيه من الحنك اللحمي.", word: "قِطَافُهَا", wordEn: "its harvests / fruits", wordTranslit: "qitafuha", emoji: "🍇", birdNameEn: "Pip", birdNameAr: "عصفور الفجر", birdColor: "#38bdf8" },
+      { id: 22, letter: "كِ", nameAr: "كاف كسرة", nameEn: "Kaaf Kasrah", phonetic: "ki", tipEn: "Light 'ki' slightly forward from Qaaf.", tipAr: "كاف مرققة مكسورة من أقصى اللسان أسفل مخرج القاف قليلاً.", word: "كِتَابٌ", wordEn: "a book", wordTranslit: "kitabun", emoji: "📕", birdNameEn: "Mimi", birdNameAr: "عصفور الندى", birdColor: "#facc15" },
+      { id: 23, letter: "لِ", nameAr: "لام كسرة", nameEn: "Laam Kasrah", phonetic: "li", tipEn: "Clear light 'li' with tongue tip on upper ridge.", tipAr: "لام مكسورة مرققة واضحة.", word: "لِسَانًا", wordEn: "a tongue / language", wordTranslit: "lisanun", emoji: "🗣️", birdNameEn: "Lulu", birdNameAr: "عصفور الزهر", birdColor: "#c084fc" },
+      { id: 24, letter: "مِ", nameAr: "ميم كسرة", nameEn: "Meem Kasrah", phonetic: "mi", tipEn: "Gentle 'mi' with lips closing and opening softly.", tipAr: "ميم مكسورة من بين الشفتين.", word: "مِيزَانٌ", wordEn: "a balance / scale", wordTranslit: "mizanun", emoji: "⚖️", birdNameEn: "Zizo", birdNameAr: "عصفور الغصن", birdColor: "#34d399" },
+      { id: 25, letter: "نِ", nameAr: "نون كسرة", nameEn: "Noon Kasrah", phonetic: "ni", tipEn: "Crisp 'ni' with tongue tip on upper ridge.", tipAr: "نون مكسورة واضحة النطق.", word: "نِعْمَةً", wordEn: "a blessing / favor", wordTranslit: "ni'matan", emoji: "🎁", birdNameEn: "Pip", birdNameAr: "عصفور الفجر", birdColor: "#38bdf8" },
+      { id: 26, letter: "هِ", nameAr: "هاء كسرة", nameEn: "Haa Kasrah", phonetic: "hi", tipEn: "Soft airy 'hi' from deepest part of throat.", tipAr: "هاء مكسورة من أقصى الحلق بوضوح دون تكلف.", word: "هِدَايَةً", wordEn: "guidance", wordTranslit: "hidayatan", emoji: "🧭", birdNameEn: "Mimi", birdNameAr: "عصفور الندى", birdColor: "#facc15" },
+      { id: 27, letter: "وِ", nameAr: "واو كسرة", nameEn: "Waaw Kasrah", phonetic: "wi", tipEn: "Rounded lips briefly forming a crisp 'wi'.", tipAr: "واو مكسورة من الشفتين مع مراعاة الكسرة.", word: "وِسَادَةٌ", wordEn: "a pillow / cushion", wordTranslit: "wisadatun", emoji: "🛋️", birdNameEn: "Lulu", birdNameAr: "عصفور الزهر", birdColor: "#c084fc" },
+      { id: 28, letter: "يِ", nameAr: "ياء كسرة", nameEn: "Yaa Kasrah", phonetic: "yi", tipEn: "Crisp short 'yi'—do not stretch into long 'ee'.", tipAr: "ياء مكسورة قصيرة واضحة دون إطالة.", word: "يَمِينِهِ", wordEn: "his right hand", wordTranslit: "yaminihi", emoji: "✋", birdNameEn: "Zizo", birdNameAr: "عصفور الغصن", birdColor: "#34d399" }
+    ];
+
+    // Additional letter forms & combinations shown in Lesson 1 of the book (صَصِ، ضَضِ، طَطِ، عَمِ، غَفِ، فَفِ، كَكِ، لِدَ، مِمَ، نَنِ، هه، وَوِ، بِيَا، يَي، نَبِ، ضَطِ)
+    const LESSON_1_EXTRA_FORMS = [
+      { form: "صَصِ", noteEn: "Fatha then Kasra on Saad", noteAr: "صاد مفتوحة ثم صاد مكسورة" },
+      { form: "ضَضِ", noteEn: "Fatha then Kasra on Daad", noteAr: "ضاد مفتوحة ثم ضاد مكسورة" },
+      { form: "طَطِ", noteEn: "Fatha then Kasra on Taa", noteAr: "طاء مفتوحة ثم طاء مكسورة" },
+      { form: "عَمِ", noteEn: "Ayn Fatha + Meem Kasra", noteAr: "عين فتحة + ميم كسرة" },
+      { form: "غَفِ", noteEn: "Ghayn Fatha + Faa Kasra", noteAr: "غين فتحة + فاء كسرة" },
+      { form: "فَفِ", noteEn: "Faa Fatha + Faa Kasra", noteAr: "فاء فتحة + فاء كسرة" },
+      { form: "كَكِ", noteEn: "Kaaf Fatha + Kaaf Kasra", noteAr: "كاف فتحة + كاف كسرة" },
+      { form: "لِدَ", noteEn: "Laam Kasra + Daal Fatha", noteAr: "لام كسرة + دال فتحة" },
+      { form: "مِمَ", noteEn: "Meem Kasra + Meem Fatha", noteAr: "ميم كسرة + ميم فتحة" },
+      { form: "نَنِ", noteEn: "Noon Fatha + Noon Kasra", noteAr: "نون فتحة + نون كسرة" },
+      { form: "هه", noteEn: "Haa letter forms", noteAr: "أشكال حرف الهاء" },
+      { form: "وَوِ", noteEn: "Waaw Fatha + Waaw Kasra", noteAr: "واو فتحة + واو كسرة" },
+      { form: "بِيَا", noteEn: "Connected form with Baa/Yaa/Alif", noteAr: "تركيبة حروف متصلة" },
+      { form: "يَي", noteEn: "Yaa forms", noteAr: "أشكال حرف الياء" },
+      { form: "نَبِ", noteEn: "Noon Fatha + Baa Kasra", noteAr: "نون فتحة + باء كسرة" },
+      { form: "ضَطِ", noteEn: "Daad Fatha + Taa Kasra", noteAr: "ضاد فتحة + طاء كسرة" }
+    ];
+
+    // Lesson 2: All 31 words from الدرس الثاني (حركة الكسر) + spelling method (joining first two & repeating 3x, e.g., رَكِ x3 -> رَكِبَ)
+    const LESSON_2_WORDS = [
+      { ar: "يَئِسَ", en: "despaired", tr: "ya'isa", blend2: "يَئِ" },
+      { ar: "حَبِطَ", en: "became void / failed", tr: "habita", blend2: "حَبِ" },
+      { ar: "عَتِهَ", en: "was foolish / bewildered", tr: "'atiha", blend2: "عَتِ" },
+      { ar: "وَثِقَ", en: "trusted", tr: "wathiqa", blend2: "وَثِ" },
+      { ar: "وَجِلَ", en: "felt fear / was apprehensive", tr: "wajila", blend2: "وَجِ" },
+      { ar: "رَحِمَ", en: "had mercy", tr: "rahima", blend2: "رَحِ" },
+      { ar: "بَخِلَ", en: "was stingy", tr: "bakhila", blend2: "بَخِ" },
+      { ar: "قَدِمَ", en: "arrived / came back", tr: "qadima", blend2: "قَدِ" },
+      { ar: "حَذِرَ", en: "was cautious / wary", tr: "hadhira", blend2: "حَذِ" },
+      { ar: "حَرِصَ", en: "was eager / keen", tr: "harisa", blend2: "حَرِ" },
+      { ar: "حَزِنَ", en: "grieved / became sad", tr: "hazina", blend2: "حَزِ" },
+      { ar: "أَسِفَ", en: "grieved / regretted", tr: "asifa", blend2: "أَسِ" },
+      { ar: "خَشِيَ", en: "feared / revered", tr: "khashiya", blend2: "خَشِ" },
+      { ar: "نَصِبَ", en: "toiled / grew weary", tr: "nasiba", blend2: "نَصِ" },
+      { ar: "رَضِيَ", en: "was pleased / content", tr: "radiya", blend2: "رَضِ" },
+      { ar: "خَطِفَ", en: "snatched / seized quickly", tr: "khatifa", blend2: "خَطِ" },
+      { ar: "حَظِيَ", en: "attained / was fortunate", tr: "haziya", blend2: "حَظِ" },
+      { ar: "لَعِبَ", en: "played", tr: "la'iba", blend2: "لَعِ" },
+      { ar: "نَعِمَ", en: "enjoyed grace / lived in comfort", tr: "na'ima", blend2: "نَعِ" },
+      { ar: "سَفِهَ", en: "acted foolishly", tr: "safiha", blend2: "سَفِ" },
+      { ar: "حَفِظَ", en: "memorized / guarded", tr: "hafiza", blend2: "حَفِ" },
+      { ar: "بَقِيَ", en: "remained / stayed", tr: "baqiya", blend2: "بَقِ" },
+      { ar: "بَكِمَ", en: "was mute / silent", tr: "bakima", blend2: "بَكِ" },
+      { ar: "عَلِمَ", en: "knew", tr: "'alima", blend2: "عَلِ" },
+      { ar: "حَنِقَ", en: "was full of wrath", tr: "haniqa", blend2: "حَنِ" },
+      { ar: "عَهِدَ", en: "pledged / covenanted", tr: "'ahida", blend2: "عَهِ" },
+      { ar: "عَوِرَ", en: "became one-eyed / defective", tr: "'awira", blend2: "عَوِ" },
+      { ar: "رَكِبَ", en: "rode / mounted", tr: "rakiba", blend2: "رَكِ" },
+      { ar: "سَعِدَ", en: "was happy / prosperous", tr: "sa'ida", blend2: "سَعِ" },
+      { ar: "شَرِبَ", en: "drank", tr: "shariba", blend2: "شَرِ" },
+      { ar: "ظَفِرَ", en: "triumphed / succeeded", tr: "dhafira", blend2: "ظَفِ" }
+    ];
+
+    // Lesson 3: All 32 words from الدرس الثالث (حركة الكسر)
+    const LESSON_3_WORDS = [
+      { ar: "عَقِلَ", en: "understood / reasoned", tr: "'aqila", blend2: "عَقِ" },
+      { ar: "عَمِلَ", en: "worked / acted", tr: "'amila", blend2: "عَمِ" },
+      { ar: "مَرِحَ", en: "exulted / was cheerful", tr: "mariha", blend2: "مَرِ" },
+      { ar: "ضَحِكَ", en: "laughed", tr: "dahika", blend2: "ضَحِ" },
+      { ar: "جَهِلَ", en: "did not know / was ignorant", tr: "jahila", blend2: "جَهِ" },
+      { ar: "خَجِلَ", en: "felt shy / ashamed", tr: "khajila", blend2: "خَجِ" },
+      { ar: "حَدِبَ", en: "was affectionate / inclined to", tr: "hadiba", blend2: "حَدِ" },
+      { ar: "غَضِبَ", en: "became angry", tr: "ghadiba", blend2: "غَضِ" },
+      { ar: "صَحِبَ", en: "accompanied / kept company", tr: "sahiba", blend2: "صَحِ" },
+      { ar: "عَنِتَ", en: "suffered hardship", tr: "'anita", blend2: "عَنِ" },
+      { ar: "أَلِفَ", en: "became familiar / friendly", tr: "alifa", blend2: "أَلِ" },
+      { ar: "أَذِنَ", en: "permitted / listened", tr: "adhina", blend2: "أَذِ" },
+      { ar: "صَبِحَ", en: "entered morning / became bright", tr: "sabiha", blend2: "صَبِ" },
+      { ar: "دَكِنَ", en: "became dark / dingy", tr: "dakina", blend2: "دَكِ" },
+      { ar: "رَقِبَ", en: "watched / observed", tr: "raqiba", blend2: "رَقِ" },
+      { ar: "شَعِثَ", en: "was disheveled / dusty", tr: "sha'itha", blend2: "شَعِ" },
+      { ar: "دَسِمَ", en: "was greasy / rich", tr: "dasima", blend2: "دَسِ" },
+      { ar: "خَصِبَ", en: "was fertile / abundant", tr: "khasiba", blend2: "خَصِ" },
+      { ar: "بَشِمَ", en: "had indigestion / felt full", tr: "bashima", blend2: "بَشِ" },
+      { ar: "كَتِبَ", en: "was written / recorded", tr: "katiba", blend2: "كَتِ" },
+      { ar: "لَظِيَ", en: "flamed / blazed", tr: "ladhiya", blend2: "لَظِ" },
+      { ar: "قَضِمَ", en: "gnawed / nibbled", tr: "qadima", blend2: "قَضِ" },
+      { ar: "نَضِجَ", en: "ripened / cooked well", tr: "nadija", blend2: "نَضِ" },
+      { ar: "صَدِئَ", en: "rusted / tarnished", tr: "sadi'a", blend2: "صَدِ" },
+      { ar: "دَهِشَ", en: "was amazed / astounded", tr: "dahisha", blend2: "دَهِ" },
+      { ar: "نَبِلَ", en: "was noble / intelligent", tr: "nabila", blend2: "نَبِ" },
+      { ar: "لَعِبَ", en: "played", tr: "la'iba", blend2: "لَعِ" },
+      { ar: "نَغِصَ", en: "was disturbed / spoiled", tr: "naghisa", blend2: "نَغِ" },
+      { ar: "بَرِئَ", en: "was free / recovered / acquitted", tr: "bari'a", blend2: "بَرِ" },
+      { ar: "ظَمِئَ", en: "became thirsty", tr: "dhami'a", blend2: "ظَمِ" },
+      { ar: "دَفِئَ", en: "became warm", tr: "dafi'a", blend2: "دَفِ" },
+      { ar: "جَنِفَ", en: "inclined toward sin / deviated", tr: "janifa", blend2: "جَنِ" }
+    ];
+
+    // Lesson 4: All 32 words/expressions from الدرس الرابع (قراءة الكلمة كاملة بدون هجاء)
+    const LESSON_4_WORDS = [
+      { ar: "بَرِقَ", en: "flashed / was dazzled", tr: "bariqa" },
+      { ar: "حَمِدَ", en: "praised / thanked", tr: "hamida" },
+      { ar: "نَشِطَ", en: "was active / energetic", tr: "nashita" },
+      { ar: "سَمِعَ", en: "heard / listened", tr: "sami'a" },
+      { ar: "فِئَةً", en: "a group / company", tr: "fi'atan" },
+      { ar: "إِرَمَ", en: "Iram (ancient name)", tr: "Irama" },
+      { ar: "عَقِلَ", en: "comprehended / used reason", tr: "'aqila" },
+      { ar: "كَمَةً", en: "truffle / mushroom", tr: "kam'atan" },
+      { ar: "وَرَقٍ", en: "paper / leaves / silver coins", tr: "waraqin" },
+      { ar: "وَذَرٍ", en: "tiny offspring / progeny", tr: "wadharin" },
+      { ar: "هِبَةً", en: "a gift / grant", tr: "hibatan" },
+      { ar: "مِئَةً", en: "one hundred", tr: "mi'atan" },
+      { ar: "دِلَةً", en: "coquettish / gentle manner", tr: "dilatan" },
+      { ar: "هَلِعَ", en: "was impatient / anxious", tr: "hali'a" },
+      { ar: "وَهِمَ", en: "imagined / assumed", tr: "wahima" },
+      { ar: "صِفَةً", en: "a quality / description", tr: "sifatan" },
+      { ar: "فَطَفِقَ", en: "so he began (to do)", tr: "fa-tafiqa" },
+      { ar: "قِبَلَكَ", en: "from your direction / side", tr: "qibalaka" },
+      { ar: "بِيَدِكَ", en: "in your hand", tr: "bi-yadika" },
+      { ar: "صَحِبَكَ", en: "accompanied you", tr: "sahibaka" },
+      { ar: "وَوَرِثَ", en: "and inherited", tr: "wa-waritha" },
+      { ar: "تَبِعَكَ", en: "followed you", tr: "tabi'aka" },
+      { ar: "فَفَزِعَ", en: "so he became alarmed / startled", tr: "fa-fazi'a" },
+      { ar: "وَقَعَتِ", en: "and it fell / occurred", tr: "waqa'ati" },
+      { ar: "لِأَهَبَ", en: "that I may grant / bestow", tr: "li-ahaba" },
+      { ar: "وَرَثَةٍ", en: "heirs", tr: "warathatin" },
+      { ar: "بِعِصَمٍ", en: "with bonds / safeguards", tr: "bi-'isamin" },
+      { ar: "بِيَدِهِ", en: "in his hand", tr: "bi-yadihi" },
+      { ar: "وَعَنَتِ", en: "and humbled / submitted", tr: "wa-'anati" },
+      { ar: "قَدَمِكَ", en: "your foot", tr: "qadamika" },
+      { ar: "لَحَبِطَ", en: "surely it would be void", tr: "la-habita" },
+      { ar: "عَقِبِهِ", en: "on his heels / behind him", tr: "'aqibihi" }
+    ];
+
+    // Lesson 5: All sentences from الدرس الخامس (تدريب قراءة الجمل)
+    const LESSON_5_SENTENCES = [
+      { ar: "عَطَسَ فَحَمِدَ", en: "He sneezed and praised Allah.", tr: "'Atasa fa-hamida" },
+      { ar: "رَكِبَ وَرَدِفَ", en: "He rode and another rode behind him.", tr: "Rakiba wa-radifa" },
+      { ar: "بَرِئَ فَشَكَرَ", en: "He recovered/was cleared and gave thanks.", tr: "Bari'a fa-shakara" },
+      { ar: "سَكَتَ فَسَلِمَ", en: "He kept silent and remained safe.", tr: "Sakata fa-salima" },
+      { ar: "ذَكَرَ فَخَشِيَ", en: "He remembered and feared.", tr: "Dhakara fa-khashiya" },
+      { ar: "فَهِمَ وَعَلِمَ", en: "He understood and knew.", tr: "Fahima wa-'alima" },
+      { ar: "كَرِهَ وَسَخِطَ", en: "He disliked and was displeased.", tr: "Kariha wa-sakhita" },
+      { ar: "رَكَضَ فَتَعِبَ", en: "He ran fast and became tired.", tr: "Rakada fa-ta'iba" },
+      { ar: "مَرِضَ فَصَبَرَ", en: "He fell ill and was patient.", tr: "Marida fa-sabara" },
+      { ar: "حَفِظَ فَقَوِيَ", en: "He preserved/memorized and grew strong.", tr: "Hafiza fa-qawiya" },
+      { ar: "عَمِلَ فَرَبِحَ", en: "He worked and succeeded/profited.", tr: "'Amila fa-rabiha" },
+      { ar: "طَعِمَ فَشَبِعَ", en: "He tasted/ate and became full.", tr: "Ta'ima fa-shabi'a" },
+      { ar: "فَرِحَ فَضَحِكَ", en: "He rejoiced and laughed.", tr: "Fariha fa-dahika" },
+      { ar: "نَعِمَ وَأَمِنَ", en: "He enjoyed blessings and felt secure.", tr: "Na'ima wa-amina" },
+      { ar: "سَهِرَ فَتَعِبَ", en: "He stayed awake late and grew tired.", tr: "Sahira fa-ta'iba" },
+      { ar: "قَعَدَ وَشَهِدَ", en: "He sat and witnessed.", tr: "Qa'ada wa-shahida" },
+      { ar: "صَدَقَ فَرَبِحَ", en: "He spoke truthfully and gained.", tr: "Sadaqa fa-rabiha" },
+      { ar: "كَذَبَ فَخَسِرَ", en: "He lied and lost.", tr: "Kadhiba fa-khasira" },
+      { ar: "وَلِيَ فَعَدَلَ", en: "He took charge and acted justly.", tr: "Waliya fa-'adala" },
+      { ar: "فَأَمِنَ", en: "So he felt safe / secure.", tr: "Fa-amina" },
+      { ar: "عَلِمَ بِكَ فَأَذِنَ لَكَ", en: "He knew of you and permitted you.", tr: "'Alima bika fa-adhina laka" },
+      { ar: "أَكَلَ وَشَرِبَ فَحَمِدَ", en: "He ate and drank, then praised Allah.", tr: "Akala wa-shariba fa-hamida" },
+      { ar: "وَلَبِسَ وَخَرَجَ لِعَمَلِهِ", en: "And he got dressed and went out to his work.", tr: "Wa-labisa wa-kharaja li-'amalihi" }
+    ];
+
+    /**
+     * ============================================================================
+     * APPLICATION STATE & AUDIO (Web Speech API)
+     * ============================================================================
+     */
+    const state = {
+      activeTab: "lesson1", // rule, lesson1, lesson2, lesson3, lesson4, lesson5, game_match, game_blend, game_sentence
+      selectedBirdIndex: 0, // 0 = Mother, 1..4 = Baby birds
+      birdIndexCounter: 0,
+      soundEnabled: true,
+      langMode: "both", // "both", "en", "ar"
+      stars: 0,
+      // Lesson 2 & 3 interactive blending target
+      selectedBlendItem: LESSON_2_WORDS[27], // رَكِ -> رَكِبَ (classic example in Noor Al-Bayan)
+      // Mini-game states
+      matchRound: null,
+      blendRound: null,
+      sentenceRound: null
+    };
+
+    let currentSpotlight = {
+      letterAr: LESSON_1_ALPHABET_KASRA[1].letter,
+      letterNameAr: LESSON_1_ALPHABET_KASRA[1].nameAr,
+      spellingAr: `${LESSON_1_ALPHABET_KASRA[1].nameAr} (${LESSON_1_ALPHABET_KASRA[1].letter})`,
+      phonetic: `/${LESSON_1_ALPHABET_KASRA[1].phonetic}/ • ${LESSON_1_ALPHABET_KASRA[1].tipEn}`,
+      wordAr: LESSON_1_ALPHABET_KASRA[1].word,
+      wordEn: `${LESSON_1_ALPHABET_KASRA[1].wordTranslit} — ${LESSON_1_ALPHABET_KASRA[1].wordEn}`,
+      wordEmoji: LESSON_1_ALPHABET_KASRA[1].emoji,
+      noteEn: LESSON_1_ALPHABET_KASRA[1].tipEn,
+      noteAr: LESSON_1_ALPHABET_KASRA[1].tipAr,
+      speechAr: `${LESSON_1_ALPHABET_KASRA[1].letter} ... ${LESSON_1_ALPHABET_KASRA[1].word}`
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById("statusToast");
+      const text = document.getElementById("statusToastText");
+      text.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3200);
+    }
+
+    function hideToast() {
+      document.getElementById("statusToast").classList.add("hidden");
+    }
+
+    function addStars(amount, reasonEn, reasonAr) {
+      state.stars += amount;
+      document.getElementById("starsCount").textContent = state.stars;
+      showToast(`⭐ +${amount} Star! ${reasonEn} • ${reasonAr}`);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById("soundIcon").textContent = state.soundEnabled ? "🔊" : "🔇";
+      document.getElementById("soundLabel").textContent = state.soundEnabled ? "Audio On" : "Muted";
+      if (!state.soundEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      showToast(state.soundEnabled ? "Arabic pronunciation audio enabled." : "Audio muted.");
+    }
+
+    function cycleLangDisplayMode() {
+      const order = ["both", "en", "ar"];
+      const idx = order.indexOf(state.langMode);
+      state.langMode = order[(idx + 1) % order.length];
+      const labelMap = {
+        both: "AR + EN",
+        en: "English Focus",
+        ar: "تركيز عربي"
+      };
+      document.getElementById("langModeLabel").textContent = labelMap[state.langMode];
+      renderWorkspace();
+      applyBirdSpotlightUI();
+    }
+
+    function speakText(arabicText, secondaryArText = "") {
+      if (!state.soundEnabled) {
+        showToast(`🔇 ${arabicText} ${secondaryArText ? "• " + secondaryArText : ""}`);
+        return;
+      }
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(arabicText);
+          utterance.lang = "ar-SA";
+          utterance.rate = 0.78; // slightly slower & clearer for learners
+          utterance.pitch = 1.05;
+
+          const voices = window.speechSynthesis.getVoices();
+          const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar"));
+          if (arVoice) utterance.voice = arVoice;
+
+          window.speechSynthesis.speak(utterance);
+        } else {
+          showToast(`🗣️ ${arabicText}`);
+        }
+      } catch (e) {
+        showToast(`🗣️ ${arabicText}`);
+      }
+    }
+
+    function speakActiveSpotlight() {
+      speakText(currentSpotlight.speechAr || `${currentSpotlight.letterAr} ... ${currentSpotlight.wordAr}`);
+    }
+
+    /**
+     * ============================================================================
+     * BIRD BRANCH INTERACTION (Mother Bird & 4 Baby Birds)
+     * ============================================================================
+     */
+    const BIRD_ROSTER = [
+      { id: 0, svgId: "bird-mother", roleEn: "Mother Bird", roleAr: "الأم العصفورة", badgeClass: "bg-rose-100 text-rose-800 border-rose-200" },
+      { id: 1, svgId: "bird-baby-0", roleEn: "Baby Bird 1 • Pip", roleAr: "عصفور الفجر", badgeClass: "bg-sky-100 text-sky-800 border-sky-200" },
+      { id: 2, svgId: "bird-baby-1", roleEn: "Baby Bird 2 • Mimi", roleAr: "عصفور الندى", badgeClass: "bg-amber-100 text-amber-900 border-amber-200" },
+      { id: 3, svgId: "bird-baby-2", roleEn: "Baby Bird 3 • Lulu", roleAr: "عصفور الزهر", badgeClass: "bg-purple-100 text-purple-800 border-purple-200" },
+      { id: 4, svgId: "bird-baby-3", roleEn: "Baby Bird 4 • Zizo", roleAr: "عصفور الغصن", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200" }
+    ];
+
+    function renderBirdSelectorPills() {
+      const container = document.getElementById("birdSelectorPills");
+      container.innerHTML = BIRD_ROSTER.map(b => {
+        const active = state.selectedBirdIndex === b.id;
+        return `
+          <button onclick="selectBird(${b.id})" class="px-3 py-1.5 rounded-2xl text-xs font-bold transition cursor-pointer border ${
+            active
+              ? "bg-emerald-700 text-white border-emerald-800 shadow-sm scale-[1.03]"
+              : "bg-white/90 text-slate-700 border-emerald-200 hover:bg-white"
+          }">
+            ${b.id === 0 ? "🐦‍⬛ " : "🐤 "}<span>${b.roleEn}</span> • <span class="ar-text">${b.roleAr}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function highlightActiveBirdOnSVG() {
+      BIRD_ROSTER.forEach(b => {
+        const el = document.getElementById(b.svgId);
+        if (!el) return;
+        if (b.id === state.selectedBirdIndex) {
+          el.classList.add("bird-active");
+          el.style.filter = "drop-shadow(0 0 8px rgba(250, 204, 21, 0.95))";
+        } else {
+          el.classList.remove("bird-active");
+          el.style.filter = "none";
+        }
+      });
+    }
+
+    function setSpotlightFromAlphabetItem(item, birdIndex = state.selectedBirdIndex) {
+      state.selectedBirdIndex = birdIndex;
+      const bird = BIRD_ROSTER[birdIndex] || BIRD_ROSTER[0];
+
+      currentSpotlight = {
+        letterAr: item.letter,
+        letterNameAr: item.nameAr,
+        spellingAr: `${item.nameAr} (${item.letter})`,
+        phonetic: `/${item.phonetic}/ • ${item.nameEn}`,
+        wordAr: item.word,
+        wordEn: `${item.wordTranslit} — ${item.wordEn}`,
+        wordEmoji: item.emoji,
+        noteEn: item.tipEn,
+        noteAr: item.tipAr,
+        speechAr: `${item.letter} ... ${item.word}`
+      };
+
+      document.getElementById("activeBirdBadge").className = `inline-block text-xs font-bold px-3 py-1 rounded-full border ${bird.badgeClass}`;
+      document.getElementById("activeBirdBadge").innerHTML = `${bird.roleEn} • <span class="ar-text">${bird.roleAr}</span>`;
+
+      if (birdIndex === 0) {
+        document.getElementById("activeBirdTitle").innerHTML = `Mother Bird Teaches • <span class="ar-text">الأم تعلّم الكسرة</span>`;
+        document.getElementById("svgBubbleAr").textContent = `الأم تعلّمكم: ${item.nameAr} (${item.letter}) كما في (${item.word})`;
+        document.getElementById("svgBubbleEn").textContent = `Mother Bird: ${item.nameEn} (${item.letter}) -> ${item.word} (${item.wordEn})`;
+      } else {
+        document.getElementById("activeBirdTitle").innerHTML = `${bird.roleEn} Reads • <span class="ar-text">يقرأ ${bird.roleAr}</span>`;
+        document.getElementById("svgBubbleAr").textContent = `يقرأ ${bird.roleAr}: ${item.letter} ويأتي بكلمة (${item.word})`;
+        document.getElementById("svgBubbleEn").textContent = `${bird.roleEn} reads ${item.letter} & brings "${item.word}" (${item.wordEn})`;
+      }
+
+      applyBirdSpotlightUI();
+      renderBirdSelectorPills();
+      highlightActiveBirdOnSVG();
+    }
+
+    function applyBirdSpotlightUI() {
+      document.getElementById("spotlightLetter").textContent = currentSpotlight.letterAr;
+      document.getElementById("spotlightSpelling").textContent = currentSpotlight.spellingAr;
+      document.getElementById("spotlightPhonetic").textContent = currentSpotlight.phonetic;
+      document.getElementById("spotlightWordIcon").textContent = currentSpotlight.wordEmoji;
+      document.getElementById("spotlightWordAr").textContent = currentSpotlight.wordAr;
+      document.getElementById("spotlightWordEn").textContent = currentSpotlight.wordEn;
+
+      const noteEnEl = document.getElementById("spotlightNoteEn");
+      const noteArEl = document.getElementById("spotlightNoteAr");
+
+      noteEnEl.textContent = currentSpotlight.noteEn;
+      noteArEl.textContent = currentSpotlight.noteAr;
+
+      noteEnEl.classList.toggle("hidden", state.langMode === "ar");
+      noteArEl.classList.toggle("hidden", state.langMode === "en");
+    }
+
+    function selectBird(birdIdx) {
+      state.birdIndexCounter = (state.birdIndexCounter + 1) % LESSON_1_ALPHABET_KASRA.length;
+      const item = LESSON_1_ALPHABET_KASRA[state.birdIndexCounter];
+      setSpotlightFromAlphabetItem(item, birdIdx);
+      speakText(currentSpotlight.speechAr);
+    }
+
+    function nextBirdTurn() {
+      const nextBird = (state.selectedBirdIndex + 1) % BIRD_ROSTER.length;
+      selectBird(nextBird);
+    }
+
+    function prevBirdTurn() {
+      const prevBird = (state.selectedBirdIndex - 1 + BIRD_ROSTER.length) % BIRD_ROSTER.length;
+      selectBird(prevBird);
+    }
+
+    /**
+     * ============================================================================
+     * NAVIGATION TABS (All 5 Kasra Lessons + Rule Guide + 3 Interactive Games)
+     * ============================================================================
+     */
+    const TABS = [
+      { id: "lesson1", labelEn: "Lesson 1: Letters + Words", labelAr: "الدرس ١: الحروف وكلماتها" },
+      { id: "lesson2", labelEn: "Lesson 2: 3-Letter Kasra", labelAr: "الدرس ٢: كلمات وتهجئة" },
+      { id: "lesson3", labelEn: "Lesson 3: Blending Practice", labelAr: "الدرس ٣: تدريب القراءة" },
+      { id: "lesson4", labelEn: "Lesson 4: Whole Words", labelAr: "الدرس ٤: بدون هجاء" },
+      { id: "lesson5", labelEn: "Lesson 5: Sentences", labelAr: "الدرس ٥: الجمل" },
+      { id: "rule", labelEn: "Rule & Guide", labelAr: "القاعدة والتوجيهات" },
+      { id: "game_match", labelEn: "🎮 Game 1: Bird Word Match", labelAr: "🎮 لعبة ١: الحرف والكلمة" },
+      { id: "game_blend", labelEn: "🎮 Game 2: Spelling & Blend", labelAr: "🎮 لعبة ٢: الهجاء والتجميع" },
+      { id: "game_sentence", labelEn: "🎮 Game 3: Sentence Nest", labelAr: "🎮 لعبة ٣: عشّ الجمل" }
+    ];
+
+    function renderNavTabs() {
+      const container = document.getElementById("navTabsContainer");
+      container.innerHTML = TABS.map(tab => {
+        const isActive = state.activeTab === tab.id;
+        return `
+          <button onclick="switchTab('${tab.id}')" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-1.5 ${
+            isActive
+              ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md"
+              : "bg-white/80 hover:bg-white text-slate-700 border border-slate-200"
+          }">
+            ${state.langMode !== "ar" ? `<span>${tab.labelEn}</span>` : ""}
+            ${state.langMode === "both" ? `<span class="opacity-60">•</span>` : ""}
+            ${state.langMode !== "en" ? `<span class="ar-text">${tab.labelAr}</span>` : ""}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      renderNavTabs();
+      if (tabId === "game_match" && !state.matchRound) initMatchGame();
+      if (tabId === "game_blend" && !state.blendRound) initBlendGame();
+      if (tabId === "game_sentence" && !state.sentenceRound) initSentenceGame();
+      renderWorkspace();
+    }
+
+    function biBlock(enHtml, arHtml, extraClass = "") {
+      return `
+        <div class="${extraClass}">
+          ${state.langMode !== "ar" ? `<div class="en-part">${enHtml}</div>` : ""}
+          ${state.langMode !== "en" ? `<div class="ar-part ar-text">${arHtml}</div>` : ""}
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * RENDERING EACH LESSON & MINI-GAME
+     * ============================================================================
+     */
+    function renderWorkspace() {
+      const container = document.getElementById("workspaceContainer");
+      switch (state.activeTab) {
+        case "rule":
+          container.innerHTML = renderRuleSection();
+          break;
+        case "lesson1":
+          container.innerHTML = renderLesson1Section();
+          break;
+        case "lesson2":
+          container.innerHTML = renderWordLessonSection({
+            lessonNum: 2,
+            titleEn: "Lesson 2: Three-Letter Kasra Words & Spelling Method",
+            titleAr: "الدرس الثاني: حركة الكسر — التهجّي وتكرار المقطع (٣ مرات)",
+            guideEn: "From Noor Al-Bayan: Spell the first two letters (e.g., رَكِ) and repeat 3 times, then add the third letter and blend the full word (رَكِبَ). Click any word card to practice!",
+            guideAr: "من نور البيان: يُهجّى المقطع الأول ويتكرر (٣ مرات) مثل (رَكِ) ثم يُقرأ الحرف الثالث ثم تُجمع الكلمة كاملة (رَكِبَ). اضغط على أي بطاقة للاستماع والتدريب.",
+            words: LESSON_2_WORDS,
+            showBlender: true
+          });
+          break;
+        case "lesson3":
+          container.innerHTML = renderWordLessonSection({
+            lessonNum: 3,
+            titleEn: "Lesson 3: Kasra Words Practice & Two-Letter Blending",
+            titleAr: "الدرس الثالث: حركة الكسر — قراءة الكلمات ودمج المقطعين",
+            guideEn: "From Noor Al-Bayan: Read the first two letters smoothly without chopping (like ضَحِ), then read the third letter and read the whole word together.",
+            guideAr: "من نور البيان: تُقرأ الحروف الأولى بدون تقطيع مثل (ضَحِ) ثم يُقرأ الحرف الثالث ثم تُقرأ الكلمة كاملة، مع مراجعة الفتح والكسرة السابقة.",
+            words: LESSON_3_WORDS,
+            showBlender: true
+          });
+          break;
+        case "lesson4":
+          container.innerHTML = renderLesson4Section();
+          break;
+        case "lesson5":
+          container.innerHTML = renderLesson5Section();
+          break;
+        case "game_match":
+          container.innerHTML = renderMatchGameSection();
+          break;
+        case "game_blend":
+          container.innerHTML = renderBlendGameSection();
+          break;
+        case "game_sentence":
+          container.innerHTML = renderSentenceGameSection();
+          break;
+        default:
+          container.innerHTML = renderLesson1Section();
+      }
+    }
+
+    function renderRuleSection() {
+      return `
+        <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-white space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-100 pb-4">
+            ${biBlock(
+              `<h2 class="text-xl sm:text-2xl font-bold text-emerald-950">${KASRA_RULE_GUIDANCE.ruleTitleEn}</h2>
+               <p class="text-sm text-slate-600 mt-1">Essential pronunciation and teaching principles from Noor Al-Bayan (الحركات - ٢ - الحروف بحركة الكسر).</p>`,
+              `<h2 class="text-xl sm:text-2xl font-bold text-emerald-950">${KASRA_RULE_GUIDANCE.ruleTitleAr}</h2>
+               <p class="text-sm text-slate-600 mt-1">التوجيهات والأسس الأساسية للنطق والقراءة من كتاب نور البيان (الحركات - ٢ - الحروف بحركة الكسر).</p>`
+            )}
+            <button onclick="speakText('الكسرة خط صغير مائل تحت الحرف، نخفض الشفتين عند النطق دون إطالة الصوت')" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs cursor-pointer shrink-0">
+              🔈 Hear Rule
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${KASRA_RULE_GUIDANCE.points.map(p => `
+              <div class="rounded-2xl bg-white/95 border border-emerald-200/90 p-4 sm:p-5 shadow-2xs flex items-start gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-2xl shrink-0">
+                  ${p.icon}
+                </div>
+                <div class="space-y-1.5">
+                  ${biBlock(
+                    `<h3 class="font-bold text-slate-900 text-base">${p.titleEn}</h3>
+                     <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${p.en}</p>`,
+                    `<h3 class="font-bold text-emerald-950 text-base">${p.titleAr}</h3>
+                     <p class="text-sm text-slate-800 leading-relaxed">${p.ar}</p>`
+                  )}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLesson1Section() {
+      return `
+        <div class="space-y-6">
+          <!-- Lesson 1 Banner -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-white">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              ${biBlock(
+                `<span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-900">Noor Al-Bayan • Lesson 1</span>
+                 <h2 class="text-xl sm:text-2xl font-bold text-emerald-950 mt-2">All 28 Arabic Letters with Kasra + Every Letter with a Kasra Word</h2>
+                 <p class="text-xs sm:text-sm text-slate-600 mt-1">Click any bird-card to hear the Kasra letter and its word, and send that letter & word to the birds on the tree!</p>`,
+                `<span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-900">نور البيان • الدرس الأول</span>
+                 <h2 class="text-xl sm:text-2xl font-bold text-emerald-950 mt-2">الحروف الهجائية كاملة بحركة الكسر ومع كل حرف كلمة مكسورة</h2>
+                 <p class="text-sm text-slate-600 mt-1">اضغط على أي بطاقة للاستماع إلى نطق الحرف والكلمة ومشاهدتها على غصن العصافير.</p>`
+              )}
+              <button onclick="addStars(2, 'Practiced Lesson 1 Letters!', 'تدرّبت على حروف الدرس الأول!')" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow-xs cursor-pointer shrink-0">
+                ⭐ Claim Practice Star (+2)
+              </button>
+            </div>
+          </div>
+
+          <!-- 28 Letters Grid (Each with Kasra Letter + Kasra Word + Bird Speaker) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+            ${LESSON_1_ALPHABET_KASRA.map((item, idx) => `
+              <div onclick="onLesson1CardClick(${idx})" class="group glass-card hover:bg-white rounded-3xl p-3.5 shadow-sm hover:shadow-md border-2 border-white hover:border-emerald-300 transition cursor-pointer flex flex-col items-center text-center justify-between">
+                <div class="w-full flex items-center justify-between text-[10px] font-bold text-slate-500 mb-1">
+                  <span class="px-1.5 py-0.5 rounded-full bg-slate-100">#${item.id}</span>
+                  <span class="px-2 py-0.5 rounded-full text-slate-800" style="background:${item.birdColor}45;">${item.birdNameAr}</span>
+                </div>
+
+                <!-- Kasra Letter -->
+                <div class="ar-text text-4xl sm:text-5xl font-bold text-slate-900 group-hover:scale-110 transition leading-tight my-1">
+                  ${item.letter}
+                </div>
+
+                ${state.langMode !== "ar" ? `<div class="text-xs font-bold text-rose-700">${item.nameEn} <span class="text-slate-500">/${item.phonetic}/</span></div>` : ""}
+                ${state.langMode !== "en" ? `<div class="ar-text text-xs font-bold text-emerald-800">${item.nameAr}</div>` : ""}
+
+                <!-- Paired Kasra Word -->
+                <div class="w-full mt-2.5 pt-2 border-t border-emerald-100 bg-emerald-50/60 rounded-2xl px-2 py-1.5">
+                  <div class="text-lg leading-none mb-0.5">${item.emoji}</div>
+                  <div class="ar-text text-lg font-bold text-slate-900">${item.word}</div>
+                  ${state.langMode !== "ar" ? `<div class="text-[11px] font-semibold text-slate-600 truncate">${item.wordEn}</div>` : ""}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Extra Letter Forms & Combinations Shown in Lesson 1 of the Book -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-md border-2 border-white space-y-4">
+            ${biBlock(
+              `<h3 class="text-lg font-bold text-emerald-950">Additional Letter Combinations from Lesson 1</h3>
+               <p class="text-xs text-slate-600">Extra letter pairs and forms appearing in Lesson 1 of Noor Al-Bayan.</p>`,
+              `<h3 class="text-lg font-bold text-emerald-950">تركيبات وأشكال حروف إضافية من الدرس الأول</h3>
+               <p class="text-xs text-slate-600">مقاطع وأشكال حروف وردت في الدرس الأول من كتاب نور البيان.</p>`
+            )}
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5">
+              ${LESSON_1_EXTRA_FORMS.map(ex => `
+                <button onclick="speakText('${ex.form}')" class="rounded-2xl bg-white hover:bg-amber-50 border border-emerald-200 p-2.5 text-center transition cursor-pointer shadow-2xs">
+                  <div class="ar-text text-2xl font-bold text-slate-900">${ex.form}</div>
+                  ${state.langMode !== "ar" ? `<div class="text-[10px] text-slate-600 mt-0.5 leading-tight">${ex.noteEn}</div>` : ""}
+                  ${state.langMode !== "en" ? `<div class="ar-text text-[11px] text-emerald-800 mt-0.5 leading-tight">${ex.noteAr}</div>` : ""}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function onLesson1CardClick(idx) {
+      const item = LESSON_1_ALPHABET_KASRA[idx];
+      const birdTurn = (idx % 4) + 1; // Baby birds 1..4 take turns reading each letter & word
+      setSpotlightFromAlphabetItem(item, birdTurn);
+      speakText(`${item.letter} ... ${item.word}`);
+    }
+
+    function renderWordLessonSection({ lessonNum, titleEn, titleAr, guideEn, guideAr, words, showBlender }) {
+      const b = state.selectedBlendItem || words[0];
+      return `
+        <div class="space-y-6">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-white space-y-4">
+            ${biBlock(
+              `<span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-900">Noor Al-Bayan • Lesson ${lessonNum}</span>
+               <h2 class="text-xl sm:text-2xl font-bold text-emerald-950 mt-2">${titleEn}</h2>
+               <p class="text-xs sm:text-sm text-slate-700 mt-1">${guideEn}</p>`,
+              `<span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-900">نور البيان • الدرس ${lessonNum}</span>
+               <h2 class="text-xl sm:text-2xl font-bold text-emerald-950 mt-2">${titleAr}</h2>
+               <p class="text-sm text-slate-800 mt-1">${guideAr}</p>`
+            )}
+
+            ${showBlender ? `
+              <!-- Interactive Spelling & Blending Lab (e.g., رَكِ x3 -> رَكِبَ) -->
+              <div class="rounded-2xl bg-gradient-to-r from-amber-50 via-emerald-50 to-sky-50 border-2 border-emerald-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1 text-center md:text-left">
+                  <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                    Spelling &amp; Blending Step • <span class="ar-text">معمل الهجاء والتجميع</span>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-1">
+                    <button onclick="speakText('${b.blend2}')" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-bold text-sm cursor-pointer hover:bg-rose-50">
+                      1) <span class="ar-text text-xl text-rose-700">${b.blend2}</span> (×3)
+                    </button>
+                    <span class="text-slate-400 font-bold">➔</span>
+                    <button onclick="speakText('${b.ar}')" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-sm cursor-pointer hover:bg-emerald-700 shadow-xs">
+                      2) Full Word: <span class="ar-text text-xl">${b.ar}</span>
+                    </button>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-1">
+                    <span class="font-semibold">${b.tr}</span> — "${b.en}" • <span class="ar-text font-semibold text-emerald-900">المعنى: ${b.en}</span>
+                  </div>
+                </div>
+                <button onclick="speakText('${b.blend2} ... ${b.blend2} ... ${b.blend2} ... ${b.ar}')" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm cursor-pointer shrink-0 shadow-xs">
+                  🔈 Spell &amp; Blend Demo
+                </button>
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- Complete Words Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+            ${words.map((w, i) => {
+              const isSelected = state.selectedBlendItem && state.selectedBlendItem.ar === w.ar && state.selectedBlendItem.en === w.en;
+              return `
+                <div onclick="selectLessonWord(${i}, ${lessonNum})" class="glass-card hover:bg-white rounded-3xl p-4 text-center transition cursor-pointer border-2 ${
+                  isSelected ? "border-emerald-500 ring-2 ring-emerald-200" : "border-white hover:border-emerald-300"
+                } shadow-2xs flex flex-col justify-between">
+                  <div class="text-[11px] font-bold text-slate-400">#${i + 1}</div>
+                  <div class="ar-text text-3xl sm:text-4xl font-bold text-slate-900 my-1">${w.ar}</div>
+                  ${w.blend2 ? `<div class="text-[11px] font-semibold text-rose-600">Step: <span class="ar-text text-sm font-bold">${w.blend2}</span></div>` : ""}
+                  ${state.langMode !== "ar" ? `<div class="text-xs font-bold text-emerald-900 mt-1">${w.tr}</div><div class="text-[11px] text-slate-600">${w.en}</div>` : ""}
+                  ${state.langMode === "ar" ? `<div class="text-[11px] text-slate-600 mt-1">${w.en}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectLessonWord(index, lessonNum) {
+      const list = lessonNum === 2 ? LESSON_2_WORDS : LESSON_3_WORDS;
+      const item = list[index];
+      state.selectedBlendItem = item;
+      const birdIdx = (index % 4) + 1;
+      state.selectedBirdIndex = birdIdx;
+      const bird = BIRD_ROSTER[birdIdx];
+
+      currentSpotlight = {
+        letterAr: item.blend2 || item.ar,
+        letterNameAr: `مقطع (${item.blend2 || item.ar})`,
+        spellingAr: `${item.blend2 || item.ar} ➔ ${item.ar}`,
+        phonetic: `${item.tr} • Lesson ${lessonNum}`,
+        wordAr: item.ar,
+        wordEn: `${item.tr} — ${item.en}`,
+        wordEmoji: "🐦",
+        noteEn: `Read "${item.blend2}" smoothly, then blend into "${item.ar}" (${item.en}).`,
+        noteAr: `اقرأ المقطع (${item.blend2}) ثم اجمع الكلمة كاملة (${item.ar}).`,
+        speechAr: `${item.blend2} ... ${item.ar}`
+      };
+
+      document.getElementById("activeBirdBadge").className = `inline-block text-xs font-bold px-3 py-1 rounded-full border ${bird.badgeClass}`;
+      document.getElementById("activeBirdBadge").innerHTML = `${bird.roleEn} • <span class="ar-text">${bird.roleAr}</span>`;
+      document.getElementById("svgBubbleAr").textContent = `يقرأ ${bird.roleAr}: ${item.blend2} ➔ ${item.ar}`;
+      document.getElementById("svgBubbleEn").textContent = `${bird.roleEn} blends: ${item.blend2} ➔ ${item.ar} (${item.en})`;
+
+      applyBirdSpotlightUI();
+      renderBirdSelectorPills();
+      highlightActiveBirdOnSVG();
+      speakText(item.ar);
+      renderWorkspace();
+    }
+
+    function renderLesson4Section() {
+      return `
+        <div class="space-y-6">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-white">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              ${biBlock(
+                `<span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-900">Noor Al-Bayan • Lesson 4</span>
+                 <h2 class="text-xl sm:text-2xl font-bold text-emerald-950 mt-2">Reading Complete Words Without Spelling (قراءة الكلمة كاملة بدون هجاء)</h2>
+                 <p class="text-xs sm:text-sm text-slate-700 mt-1">Read each word as a whole unit while keeping Kasra short and accurate, and reviewing Fatha &amp; earlier lessons.</p>`,
+                `<span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-900">نور البيان • الدرس الرابع</span>
+                 <h2 class="text-xl sm:text-2xl font-bold text-emerald-950 mt-2">حركة الكسر — قراءة الكلمة كاملة بدون هجاء</h2>
+                 <p class="text-sm text-slate-800 mt-1">تُقرأ الكلمة كاملة تجميعاً بدون هجاء مع مراعاة ضبط الكسرة ومراجعة الدروس السابقة.</p>`
+              )}
+              <button onclick="addStars(2, 'Practiced Whole-Word Kasra Reading!', 'تدرّبت على قراءة الكلمات بدون هجاء!')" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm cursor-pointer shrink-0">
+                ⭐ Earn Star (+2)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3.5">
+            ${LESSON_4_WORDS.map((w, idx) => `
+              <button onclick="onLesson4WordClick(${idx})" class="glass-card hover:bg-white rounded-3xl p-4 text-center transition cursor-pointer border-2 border-white hover:border-purple-300 shadow-2xs flex flex-col items-center justify-center">
+                <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
+                <span class="ar-text text-3xl sm:text-4xl font-bold text-slate-900 my-1">${w.ar}</span>
+                ${state.langMode !== "ar" ? `<span class="text-xs font-bold text-purple-900">${w.tr}</span><span class="text-xs text-slate-600">${w.en}</span>` : ""}
+                ${state.langMode === "ar" ? `<span class="text-xs text-slate-600">${w.en}</span>` : ""}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function onLesson4WordClick(idx) {
+      const w = LESSON_4_WORDS[idx];
+      const birdIdx = (idx % 4) + 1;
+      state.selectedBirdIndex = birdIdx;
+      const bird = BIRD_ROSTER[birdIdx];
+
+      currentSpotlight = {
+        letterAr: w.ar,
+        letterNameAr: "قراءة كاملة بدون هجاء",
+        spellingAr: `كلمة كاملة: ${w.ar}`,
+        phonetic: `${w.tr} • Whole word`,
+        wordAr: w.ar,
+        wordEn: `${w.tr} — ${w.en}`,
+        wordEmoji: "🍃",
+        noteEn: `Read "${w.ar}" (${w.tr}) smoothly in one breath without spelling.`,
+        noteAr: `اقرأ الكلمة (${w.ar}) كاملة بدون تقطيع أو هجاء.`,
+        speechAr: w.ar
+      };
+
+      document.getElementById("activeBirdBadge").className = `inline-block text-xs font-bold px-3 py-1 rounded-full border ${bird.badgeClass}`;
+      document.getElementById("activeBirdBadge").innerHTML = `${bird.roleEn} • <span class="ar-text">${bird.roleAr}</span>`;
+      document.getElementById("svgBubbleAr").textContent = `يقرأ ${bird.roleAr} بدون هجاء: ${w.ar}`;
+      document.getElementById("svgBubbleEn").textContent = `${bird.roleEn} reads whole word: ${w.ar} (${w.en})`;
+
+      applyBirdSpotlightUI();
+      renderBirdSelectorPills();
+      highlightActiveBirdOnSVG();
+      speakText(w.ar);
+    }
+
+    function renderLesson5Section() {
+      return `
+        <div class="space-y-6">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-white">
+            ${biBlock(
+              `<span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-900">Noor Al-Bayan • Lesson 5</span>
+               <h2 class="text-xl sm:text-2xl font-bold text-emerald-950 mt-2">Reading Short Sentences with Kasra (تدريب قراءة الجمل)</h2>
+               <p class="text-xs sm:text-sm text-slate-700 mt-1">Read each phrase/sentence word by word first, then join them smoothly into one connected flow.</p>`,
+              `<span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-900">نور البيان • الدرس الخامس</span>
+               <h2 class="text-xl sm:text-2xl font-bold text-emerald-950 mt-2">حركة الكسر — تدريب قراءة الجمل</h2>
+               <p class="text-sm text-slate-800 mt-1">الهدف من الدرس تدريب المتعلم على قراءة الجمل بالتكرار؛ تُقرأ الجملة ثم تُجمع في صوت واحد متصل.</p>`
+            )}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${LESSON_5_SENTENCES.map((s, idx) => `
+              <div onclick="onLesson5SentenceClick(${idx})" class="glass-card hover:bg-white rounded-3xl p-4 sm:p-5 border-2 border-white hover:border-amber-300 shadow-2xs cursor-pointer transition flex items-center justify-between gap-4">
+                <div class="space-y-1 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">#${idx + 1}</span>
+                    ${state.langMode !== "ar" ? `<span class="text-xs font-semibold text-slate-500">${s.tr}</span>` : ""}
+                  </div>
+                  <div class="ar-text text-2xl sm:text-3xl font-bold text-slate-900 pt-1">${s.ar}</div>
+                  ${state.langMode !== "ar" ? `<div class="text-xs sm:text-sm font-medium text-emerald-900">${s.en}</div>` : ""}
+                </div>
+                <button class="w-11 h-11 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold flex items-center justify-center shrink-0 border border-amber-300">
+                  🔈
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function onLesson5SentenceClick(idx) {
+      const s = LESSON_5_SENTENCES[idx];
+      const birdIdx = (idx % 4) + 1;
+      state.selectedBirdIndex = birdIdx;
+      const bird = BIRD_ROSTER[birdIdx];
+
+      currentSpotlight = {
+        letterAr: "جملة",
+        letterNameAr: "قراءة جملة بالكسرة",
+        spellingAr: s.ar,
+        phonetic: s.tr,
+        wordAr: s.ar,
+        wordEn: `${s.tr} — ${s.en}`,
+        wordEmoji: "🎶",
+        noteEn: `Repeat "${s.ar}" smoothly: ${s.en}`,
+        noteAr: `كرر قراءة الجملة (${s.ar}) حتى تثبت قراءتها متصلة.`,
+        speechAr: s.ar
+      };
+
+      document.getElementById("activeBirdBadge").className = `inline-block text-xs font-bold px-3 py-1 rounded-full border ${bird.badgeClass}`;
+      document.getElementById("activeBirdBadge").innerHTML = `${bird.roleEn} • <span class="ar-text">${bird.roleAr}</span>`;
+      document.getElementById("svgBubbleAr").textContent = `يقرأ ${bird.roleAr}: ${s.ar}`;
+      document.getElementById("svgBubbleEn").textContent = `${bird.roleEn} reads: ${s.en}`;
+
+      applyBirdSpotlightUI();
+      renderBirdSelectorPills();
+      highlightActiveBirdOnSVG();
+      speakText(s.ar);
+    }
+
+    /**
+     * ============================================================================
+     * MINI-GAMES (Bird Word Match, Spelling & Blend, Sentence Nest)
+     * ============================================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // --- Game 1: Match Kasra Letter with its Bird Word ---
+    function initMatchGame() {
+      const target = LESSON_1_ALPHABET_KASRA[Math.floor(Math.random() * LESSON_1_ALPHABET_KASRA.length)];
+      const distractors = shuffleArray(LESSON_1_ALPHABET_KASRA.filter(x => x.id !== target.id)).slice(0, 3);
+      const options = shuffleArray([target, ...distractors]);
+      state.matchRound = { target, options, answered: false, pickedId: null };
+    }
+
+    function renderMatchGameSection() {
+      if (!state.matchRound) initMatchGame();
+      const { target, options, answered, pickedId } = state.matchRound;
+
+      return `
+        <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-white space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            ${biBlock(
+              `<h2 class="text-xl sm:text-2xl font-bold text-emerald-950">🎮 Game 1: Which Word Matches the Kasra Letter?</h2>
+               <p class="text-xs sm:text-sm text-slate-600">Help the baby bird pick the Kasra word starting with this letter!</p>`,
+              `<h2 class="text-xl sm:text-2xl font-bold text-emerald-950">🎮 لعبة ١: اختر الكلمة المناسبة للحرف المكسور</h2>
+               <p class="text-sm text-slate-700">ساعد العصفور الصغير في اختيار الكلمة التي تبدأ بالحرف المكسور الظاهر أمامك.</p>`
+            )}
+            <button onclick="initMatchGame(); renderWorkspace();" class="px-4 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-bold text-xs sm:text-sm cursor-pointer border border-sky-300">
+              🔄 New Question
+            </button>
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-br from-rose-50 via-amber-50 to-emerald-50 border-2 border-emerald-200 p-6 text-center space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-700">
+              Target Kasra Letter • <span class="ar-text">الحرف المطلوب</span>
+            </div>
+            <button onclick="speakText('${target.letter}')" class="ar-text text-6xl sm:text-7xl font-bold text-slate-900 hover:scale-105 transition cursor-pointer inline-block">
+              ${target.letter}
+            </button>
+            <div class="text-sm font-bold text-slate-700">
+              ${target.nameEn} • <span class="ar-text text-emerald-900">${target.nameAr}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${options.map(opt => {
+              let btnStyle = "bg-white hover:bg-emerald-50 border-emerald-200 text-slate-900";
+              if (answered) {
+                if (opt.id === target.id) {
+                  btnStyle = "bg-emerald-100 border-emerald-500 text-emerald-950 ring-2 ring-emerald-300";
+                } else if (opt.id === pickedId) {
+                  btnStyle = "bg-rose-100 border-rose-400 text-rose-900";
+                } else {
+                  btnStyle = "bg-white/70 border-slate-200 opacity-70";
+                }
+              }
+              return `
+                <button onclick="answerMatchGame(${opt.id})" class="rounded-3xl p-4 border-2 ${btnStyle} transition cursor-pointer flex items-center justify-between gap-3 text-left">
+                  <div class="flex items-center gap-3">
+                    <span class="text-3xl">${opt.emoji}</span>
+                    <div>
+                      <div class="ar-text text-2xl sm:text-3xl font-bold">${opt.word}</div>
+                      <div class="text-xs text-slate-600">${opt.wordTranslit} — ${opt.wordEn}</div>
+                    </div>
+                  </div>
+                  <span class="text-xl font-bold">${answered && opt.id === target.id ? "✅" : "🐤"}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerMatchGame(optId) {
+      if (!state.matchRound || state.matchRound.answered) return;
+      state.matchRound.answered = true;
+      state.matchRound.pickedId = optId;
+      const target = state.matchRound.target;
+      const picked = LESSON_1_ALPHABET_KASRA.find(x => x.id === optId);
+      if (picked) speakText(picked.word);
+
+      if (optId === target.id) {
+        addStars(2, `Correct! ${target.word} starts with ${target.letter}`, `أحسنت! (${target.word}) تبدأ بـ (${target.letter})`);
+      } else {
+        showToast(`Try again! Look for ${target.letter} (${target.nameAr}).`);
+      }
+      renderWorkspace();
+    }
+
+    // --- Game 2: Spelling & Blending Challenge (Lesson 2 & 3 Style) ---
+    function initBlendGame() {
+      const pool = [...LESSON_2_WORDS, ...LESSON_3_WORDS];
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const distractors = shuffleArray(pool.filter(w => w.ar !== target.ar)).slice(0, 3);
+      const options = shuffleArray([target, ...distractors]);
+      state.blendRound = { target, options, answered: false, pickedAr: null };
+    }
+
+    function renderBlendGameSection() {
+      if (!state.blendRound) initBlendGame();
+      const { target, options, answered, pickedAr } = state.blendRound;
+
+      return `
+        <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-white space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            ${biBlock(
+              `<h2 class="text-xl sm:text-2xl font-bold text-emerald-950">🎮 Game 2: Spelling &amp; Blending Challenge</h2>
+               <p class="text-xs sm:text-sm text-slate-600">Hear the blended prefix and pick the complete Kasra word from Noor Al-Bayan!</p>`,
+              `<h2 class="text-xl sm:text-2xl font-bold text-emerald-950">🎮 لعبة ٢: تحدّي الهجاء وتجميع الكلمة</h2>
+               <p class="text-sm text-slate-700">استمع إلى المقطع المدمج واختر الكلمة الصحيحة من تدريبات الكسرة.</p>`
+            )}
+            <button onclick="initBlendGame(); renderWorkspace();" class="px-4 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm cursor-pointer border border-amber-300">
+              🔄 Next Word
+            </button>
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-br from-sky-50 via-emerald-50 to-amber-50 border-2 border-sky-200 p-6 text-center space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-800">
+              Syllable Clue • <span class="ar-text">المقطع المساعد</span>
+            </div>
+            <button onclick="speakText('${target.blend2} ... ${target.ar}')" class="ar-text text-5xl sm:text-6xl font-bold text-rose-700 hover:scale-105 transition cursor-pointer inline-block">
+              ${target.blend2}
+            </button>
+            <div class="text-sm font-semibold text-slate-700">
+              Meaning hint: <span class="font-bold text-emerald-900">"${target.en}"</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            ${options.map(opt => {
+              let cls = "bg-white hover:bg-sky-50 border-sky-200 text-slate-900";
+              if (answered) {
+                if (opt.ar === target.ar) cls = "bg-emerald-100 border-emerald-500 text-emerald-950 ring-2 ring-emerald-300";
+                else if (opt.ar === pickedAr) cls = "bg-rose-100 border-rose-400 text-rose-900";
+                else cls = "bg-white/70 border-slate-200 opacity-70";
+              }
+              return `
+                <button onclick="answerBlendGame('${opt.ar.replace(/'/g, "\\'")}')" class="rounded-3xl p-4 border-2 ${cls} transition cursor-pointer text-center space-y-1">
+                  <div class="ar-text text-3xl sm:text-4xl font-bold">${opt.ar}</div>
+                  <div class="text-xs font-semibold text-slate-600">${opt.tr}</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerBlendGame(arWord) {
+      if (!state.blendRound || state.blendRound.answered) return;
+      state.blendRound.answered = true;
+      state.blendRound.pickedAr = arWord;
+      speakText(arWord);
+
+      if (arWord === state.blendRound.target.ar) {
+        addStars(2, `Great blending: ${arWord}!`, `ممتاز! جمعت الكلمة (${arWord}) بشكل صحيح.`);
+      } else {
+        showToast(`Correct word was ${state.blendRound.target.ar} (${state.blendRound.target.en}).`);
+      }
+      renderWorkspace();
+    }
+
+    // --- Game 3: Sentence Nest Challenge (Lesson 5) ---
+    function initSentenceGame() {
+      const target = LESSON_5_SENTENCES[Math.floor(Math.random() * LESSON_5_SENTENCES.length)];
+      const distractors = shuffleArray(LESSON_5_SENTENCES.filter(s => s.ar !== target.ar)).slice(0, 2);
+      const options = shuffleArray([target, ...distractors]);
+      state.sentenceRound = { target, options, answered: false, pickedAr: null };
+    }
+
+    function renderSentenceGameSection() {
+      if (!state.sentenceRound) initSentenceGame();
+      const { target, options, answered, pickedAr } = state.sentenceRound;
+
+      return `
+        <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-white space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            ${biBlock(
+              `<h2 class="text-xl sm:text-2xl font-bold text-emerald-950">🎮 Game 3: Sentence Nest Challenge</h2>
+               <p class="text-xs sm:text-sm text-slate-600">Match the English meaning to the Arabic Kasra sentence from Lesson 5!</p>`,
+              `<h2 class="text-xl sm:text-2xl font-bold text-emerald-950">🎮 لعبة ٣: عشّ الجمل (الدرس الخامس)</h2>
+               <p class="text-sm text-slate-700">اختر الجملة العربية المطابقة للمعنى من تدريبات الجمل بحركة الكسرة.</p>`
+            )}
+            <button onclick="initSentenceGame(); renderWorkspace();" class="px-4 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold text-xs sm:text-sm cursor-pointer border border-emerald-300">
+              🔄 Next Sentence
+            </button>
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-r from-emerald-50 to-amber-50 border-2 border-emerald-200 p-5 text-center space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">
+              Meaning Clue • <span class="ar-text">المعنى المطلوب</span>
+            </div>
+            <div class="text-lg sm:text-xl font-bold text-slate-900">"${target.en}"</div>
+            <div class="text-xs text-slate-600">${target.tr}</div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3.5">
+            ${options.map(opt => {
+              let cls = "bg-white hover:bg-emerald-50 border-emerald-200 text-slate-900";
+              if (answered) {
+                if (opt.ar === target.ar) cls = "bg-emerald-100 border-emerald-500 text-emerald-950 ring-2 ring-emerald-300";
+                else if (opt.ar === pickedAr) cls = "bg-rose-100 border-rose-400 text-rose-900";
+                else cls = "bg-white/70 border-slate-200 opacity-70";
+              }
+              return `
+                <button onclick="answerSentenceGame('${opt.ar.replace(/'/g, "\\'")}')" class="rounded-3xl p-4 border-2 ${cls} transition cursor-pointer flex items-center justify-between gap-4 text-right">
+                  <span class="text-xl">🪺</span>
+                  <span class="ar-text text-2xl sm:text-3xl font-bold flex-1">${opt.ar}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerSentenceGame(arSent) {
+      if (!state.sentenceRound || state.sentenceRound.answered) return;
+      state.sentenceRound.answered = true;
+      state.sentenceRound.pickedAr = arSent;
+      speakText(arSent);
+
+      if (arSent === state.sentenceRound.target.ar) {
+        addStars(2, `Awesome! ${arSent}`, `أحسنت! الجملة الصحيحة هي: ${arSent}`);
+      } else {
+        showToast(`Correct sentence: ${state.sentenceRound.target.ar}`);
+      }
+      renderWorkspace();
+    }
+
+    /**
+     * ============================================================================
+     * INITIALIZATION
+     * ============================================================================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+      }
+      renderBirdSelectorPills();
+      highlightActiveBirdOnSVG();
+      setSpotlightFromAlphabetItem(LESSON_1_ALPHABET_KASRA[1], 0); // Start with Mother Bird teaching بِ (بِسْمِ)
+      renderNavTabs();
+      renderWorkspace();
+    });
+  </script>
+</body>
+</html>
